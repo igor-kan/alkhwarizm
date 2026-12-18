@@ -1,0 +1,429 @@
+[
+  {
+    "objectID": "posts/the-zero-budget-assistant-building/index.html",
+    "href": "posts/the-zero-budget-assistant-building/index.html",
+    "title": "The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure",
+    "section": "",
+    "text": "NoteOriginally published on Substack\n\n\n\nThis is the Quarto edition of “The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure”, first published 2026-01-26 on Al-Khwarizmi. It preserves the original essay and adds expanded material—code, equations, tables, and worked examples—that did not fit the newsletter format.\nThe high-performance future of personal AI often sounds expensive, but a “Lobster Way” deployment can be built almost entirely on the back of industry-standard free tiers. Finding the right home for your Clawdbot Gateway is the first hurdle in achieving 24/7 autonomy without a recurring monthly bill."
+  },
+  {
+    "objectID": "posts/the-zero-budget-assistant-building/index.html#the-always-free-infrastructure-layer",
+    "href": "posts/the-zero-budget-assistant-building/index.html#the-always-free-infrastructure-layer",
+    "title": "The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure",
+    "section": "The Always-Free Infrastructure Layer",
+    "text": "The Always-Free Infrastructure Layer\nThe “Gold Standard” for free cloud power remains the Oracle Cloud Always Free tier, which provides a massive capacity that most other providers cannot match. Specifically, you can claim up to four ARM Ampere A1 Compute instances with a total of 24GB of RAM. This is more than enough overhead to run a heavy agent, a managed Chromium instance for web scraping, and a local vector database simultaneously. Because demand for these ARM instances is extremely high, developers often have to check for regional capacity daily or choose less crowded data centers during the initial signup process.\nGoogle Cloud Platform serves as a reliable secondary option with its perpetual e2-micro instance. While it only offers 1GB of RAM, it is a perfect “Watchdog” node. You can configure it to monitor your primary Oracle Gateway and send a notification if the main server goes offline. To connect these fragmented cloud pieces to your phone or laptop, Tailscale’s Free Personal Tier is an essential tool, providing an encrypted tunnel for up to 100 devices. This ensures that your WhatsApp or Telegram messages reach your home-based or cloud-based Gateway without exposing your server to the public internet."
+  },
+  {
+    "objectID": "posts/the-zero-budget-assistant-building/index.html#intelligence-without-the-api-bill",
+    "href": "posts/the-zero-budget-assistant-building/index.html#intelligence-without-the-api-bill",
+    "title": "The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure",
+    "section": "Intelligence Without the API Bill",
+    "text": "Intelligence Without the API Bill\nThe most significant operational cost of an autonomous agent is the API token burn, but this can be bypassed through a hybrid strategy of local and specialized “brains”. For the ultimate return on investment, running local inference via Ollama allows you to process high volumes of private data—such as personal chat histories or local file systems—with zero per-token costs. This local-first approach is the safest way to give an agent “shell access” to your life, as the reasoning happens entirely on your hardware rather than in a third-party cloud.\nWhen local power isn’t enough, Google AI Studio currently offers a generous free tier for Gemini 1.5 Pro and Flash. This is particularly valuable for complex academic research or project management because of its massive context window, which can hold over a million tokens in active memory. Meanwhile, providers like Groq offer an incredibly fast free tier for open-source models, which is ideal for real-time messaging bots that require near-instant responses rather than deep, long-form reasoning.\n\n\n\n\n\n\nTipExpanded in this Quarto edition\n\n\n\nThis companion turns the “zero-budget assistant” into an annotated stack: a resource-budget formulation, a reference architecture, configuration snippets, and a runnable capacity checker. Free-tier terms and regional capacity change; verify before deploying."
+  },
+  {
+    "objectID": "posts/the-zero-budget-assistant-building/index.html#the-always-free-infrastructure-stack",
+    "href": "posts/the-zero-budget-assistant-building/index.html#the-always-free-infrastructure-stack",
+    "title": "The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure",
+    "section": "The always-free infrastructure stack",
+    "text": "The always-free infrastructure stack\n\n\n\n\n\n\n\n\n\nLayer\nService\nFree allowance (at time of writing)\nRole\n\n\n\n\nCompute\nOracle Cloud Always Free\nUp to 4 ARM Ampere A1 instances / 24 GB RAM total\nPrimary agent gateway, browser, vector DB\n\n\nWatchdog\nGoogle Cloud e2-micro\n1 GB RAM\nMonitoring/fallback node\n\n\nNetworking\nTailscale Free Personal\nUp to 100 devices\nEncrypted tunnel to phone/laptop\n\n\nLocal inference\nOllama\nRuns on your hardware\nZero-token private processing\n\n\nCloud reasoning\nGoogle AI Studio (Gemini 1.5)\nFree tier with large context\nLong-context research\n\n\nFast inference\nGroq\nFree tier for open models\nLow-latency chat bots\n\n\n\n\nNote: ARM capacity is often unavailable in popular regions; availability and free-tier limits are subject to change."
+  },
+  {
+    "objectID": "posts/the-zero-budget-assistant-building/index.html#resource-budget-as-a-constraint",
+    "href": "posts/the-zero-budget-assistant-building/index.html#resource-budget-as-a-constraint",
+    "title": "The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure",
+    "section": "Resource budget as a constraint",
+    "text": "Resource budget as a constraint\nThe 24 GB of free ARM RAM is the binding constraint. If workload \\(i\\) needs \\(m_i\\) GB, a feasible allocation satisfies\n\\[\n\\sum_{i \\in S} m_i \\;\\le\\; 24\\ \\text{GB}.\n\\]\nFor example, an agent gateway (4 GB), a managed Chromium (2 GB), a vector DB (4 GB), and a local 7B model (8 GB) total 18 GB—comfortably within budget. scripts/resource_budget.py finds the largest feasible workload subset."
+  },
+  {
+    "objectID": "posts/the-zero-budget-assistant-building/index.html#redundancy-across-the-free-nodes",
+    "href": "posts/the-zero-budget-assistant-building/index.html#redundancy-across-the-free-nodes",
+    "title": "The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure",
+    "section": "Redundancy across the free nodes",
+    "text": "Redundancy across the free nodes\nIf the primary gateway has availability \\(A_p\\) and the watchdog/fallback path has \\(A_w\\), a simple series-redundancy model for the combined path is\n\\[\nA_{\\text{sys}} = 1 - (1 - A_p)(1 - A_w).\n\\]\nThe point is qualitative: a tiny watchdog node that can notify you or restart the primary is cheap insurance even with modest availability."
+  },
+  {
+    "objectID": "posts/the-zero-budget-assistant-building/index.html#reference-architecture",
+    "href": "posts/the-zero-budget-assistant-building/index.html#reference-architecture",
+    "title": "The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure",
+    "section": "Reference architecture",
+    "text": "Reference architecture\nPhone / laptop\n     │  (Tailscale encrypted tunnel)\n     ▼\n┌──────────────────────────┐        ┌───────────────────┐\n│ Oracle Always Free ARM   │        │ GCP e2-micro      │\n│  • agent gateway         │◀──────▶│  • watchdog       │\n│  • managed Chromium      │ health │  • alerting       │\n│  • vector DB             │  check │                   │\n│  • Ollama (local model)  │        └───────────────────┘\n└───────────┬──────────────┘\n            │ only when local is insufficient\n            ▼\n   Gemini 1.5 free tier / Groq free tier"
+  },
+  {
+    "objectID": "posts/the-zero-budget-assistant-building/index.html#configuration-snippets",
+    "href": "posts/the-zero-budget-assistant-building/index.html#configuration-snippets",
+    "title": "The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure",
+    "section": "Configuration snippets",
+    "text": "Configuration snippets\n# 1) Encrypted access without exposing the server\ncurl -fsSL https://tailscale.com/install.sh | sh\nsudo tailscale up\nsudo tailscale serve --bg 8080\n\n# 2) Local inference daemon\nollama serve &\nollama pull llama3.1:8b\n# docker-compose.yml (sketch)\nservices:\n  gateway:\n    image: ghcr.io/example/agent-gateway:latest\n    restart: unless-stopped\n    mem_limit: 4g\n    volumes:\n      - ./data:/data\n  vector-db:\n    image: qdrant/qdrant:latest\n    restart: unless-stopped\n    mem_limit: 4g"
+  },
+  {
+    "objectID": "posts/the-zero-budget-assistant-building/index.html#cost-and-capacity-checklist",
+    "href": "posts/the-zero-budget-assistant-building/index.html#cost-and-capacity-checklist",
+    "title": "The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure",
+    "section": "Cost and capacity checklist",
+    "text": "Cost and capacity checklist\n\nEvery component fits within the free-tier RAM/CPU/egress limits.\nA watchdog monitors the primary and alerts on failure.\nSecrets are stored outside the repo and rotated.\nPrivate data stays on local inference by default.\nCloud inference is used only for overflow tasks with a budget cap.\nTailscale ACLs restrict access to your own devices.\nFree-tier terms and regional capacity are re-checked before relying on them."
+  },
+  {
+    "objectID": "posts/the-zero-budget-assistant-building/index.html#revision-history",
+    "href": "posts/the-zero-budget-assistant-building/index.html#revision-history",
+    "title": "The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure",
+    "section": "Revision history",
+    "text": "Revision history\n\nv1.0.0 - 01/26/2026"
+  },
+  {
+    "objectID": "posts/the-zero-budget-assistant-building/index.html#revision-history-1",
+    "href": "posts/the-zero-budget-assistant-building/index.html#revision-history-1",
+    "title": "The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure",
+    "section": "Revision history",
+    "text": "Revision history\n\nv1.0.0 - 01/26/2026\nQuarto edition — expanded with code, equations, tables, and demos"
+  },
+  {
+    "objectID": "posts/intelligence-per-dollar-navigating/index.html",
+    "href": "posts/intelligence-per-dollar-navigating/index.html",
+    "title": "Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain",
+    "section": "",
+    "text": "NoteOriginally published on Substack\n\n\n\nThis is the Quarto edition of “Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain”, first published 2026-01-26 on Al-Khwarizmi. It preserves the original essay and adds expanded material—code, equations, tables, and worked examples—that did not fit the newsletter format.\nIn the current market, the best return on investment for an AI “brain” is no longer about finding the most powerful model, but about matching the intelligence level to the specific task at hand. For power users and developers, the goal is to maximize the “Intelligence-per-Dollar” ratio by utilizing a multi-model architecture that prevents paying for elite reasoning when a simpler, cheaper model will suffice."
+  },
+  {
+    "objectID": "posts/intelligence-per-dollar-navigating/index.html#the-contextual-roi-of-gemini",
+    "href": "posts/intelligence-per-dollar-navigating/index.html#the-contextual-roi-of-gemini",
+    "title": "Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain",
+    "section": "The Contextual ROI of Gemini",
+    "text": "The Contextual ROI of Gemini\nFor tasks involving “Strategic Docs,” large-scale repositories, or massive technical archives, Google Gemini 1.5 offers the highest utility due to its unprecedented memory capacity. Traditional RAG (Retrieval-Augmented Generation) often struggles to find the needle in the haystack, but Gemini’s context window allows the agent to see your entire project at once. This reduces the “hallucination” rate that occurs when smaller models lose track of distant dependencies, making it the most cost-effective choice for long-form research or university-level exam preparation."
+  },
+  {
+    "objectID": "posts/intelligence-per-dollar-navigating/index.html#the-elite-reasoning-tier-claude-3.5-and-4.5",
+    "href": "posts/intelligence-per-dollar-navigating/index.html#the-elite-reasoning-tier-claude-3.5-and-4.5",
+    "title": "Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain",
+    "section": "The Elite Reasoning Tier: Claude 3.5 and 4.5",
+    "text": "The Elite Reasoning Tier: Claude 3.5 and 4.5\nWhen the stakes are high—such as performing a security audit, refactoring sensitive code, or conducting a strategic risk assessment—the Anthropic Claude family provides the highest reasoning ROI. Claude 3.5 Sonnet is frequently lauded for its balance of speed and logic, while the more expensive Claude 4.5 Opus is the premium choice for superior prompt-injection resistance. While Opus can be a financial “black hole” for trivial tasks, costing upwards of $25 per million output tokens, its ability to solve a complex architectural problem correctly on the first attempt often saves hours of expensive human debugging time."
+  },
+  {
+    "objectID": "posts/intelligence-per-dollar-navigating/index.html#the-speed-roi-and-model-failover",
+    "href": "posts/intelligence-per-dollar-navigating/index.html#the-speed-roi-and-model-failover",
+    "title": "Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain",
+    "section": "The “Speed ROI” and Model Failover",
+    "text": "The “Speed ROI” and Model Failover\nFor a voice-driven assistant or a real-time messaging gateway, the primary ROI metric is latency rather than depth. Groq’s specialized hardware provides the fastest responses for open-source models, ensuring the assistant feels like a “live” participant in the conversation. To protect yourself from spiraling costs, Clawdbot’s built-in “Model Failover” logic is a critical safety feature. It allows your system to automatically rotate from a high-cost model to a free or local model once a certain token threshold is met, ensuring your autonomous workflows don’t turn into a financial liability overnight.\n\n\n\n\n\n\nTipExpanded in this Quarto edition\n\n\n\nThis companion makes “Intelligence-per-Dollar” computable: an ROI expression, a break-even rule for human time, a failover policy table, and a runnable router demo. Model names and prices change frequently—verify current pricing."
+  },
+  {
+    "objectID": "posts/intelligence-per-dollar-navigating/index.html#match-the-model-to-the-task-tier",
+    "href": "posts/intelligence-per-dollar-navigating/index.html#match-the-model-to-the-task-tier",
+    "title": "Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain",
+    "section": "Match the model to the task tier",
+    "text": "Match the model to the task tier\n\n\n\n\n\n\n\n\n\nTask\nBottleneck\nBest value tier\nWhy\n\n\n\n\nLarge repo / long archive analysis\nContext length\nLong-context model (e.g., Gemini 1.5)\nSees whole project; fewer retrieval misses\n\n\nSecurity audit, sensitive refactor\nReasoning accuracy\nElite reasoning tier (Claude Sonnet/Opus)\nBetter first-attempt correctness\n\n\nVoice / real-time chat\nLatency\nFast provider (e.g., Groq) or local\nSub-second responses matter more than depth\n\n\nPrivate bulk processing\nCost + privacy\nLocal (Ollama)\nZero per-token cost; data stays local\n\n\nTrivial rewrite/formatting\nCost\nCheapest capable model\nNo need to pay for elite reasoning"
+  },
+  {
+    "objectID": "posts/intelligence-per-dollar-navigating/index.html#the-roi-expression",
+    "href": "posts/intelligence-per-dollar-navigating/index.html#the-roi-expression",
+    "title": "Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain",
+    "section": "The ROI expression",
+    "text": "The ROI expression\nA compact way to write “intelligence per dollar” for a task with value \\(V\\), success probability \\(p_{\\text{success}}(m)\\) for model \\(m\\), and token counts \\(T_{\\text{in}}, T_{\\text{out}}\\) is\n\\[\n\\mathrm{ROI}(m) = \\frac{V \\cdot p_{\\text{success}}(m)}\n{C_{\\text{in}} T_{\\text{in}} + C_{\\text{out}} T_{\\text{out}}}.\n\\]\nA model is worth its price only if the expected value of the successful outcome exceeds its cost:\n\\[\np_{\\text{success}}(m)\\, V &gt; C_{\\text{in}} T_{\\text{in}} + C_{\\text{out}} T_{\\text{out}}.\n\\]\nWhen a human would otherwise spend \\(\\Delta t\\) hours at rate \\(r_h\\), the break-even condition becomes\n\\[\nC_{\\text{model}} &lt; r_h\\, \\Delta t_{\\text{saved}}.\n\\]\nThis is why a premium model can be cheap in practice: if it solves a tricky architectural problem correctly on the first try, it saves an hour of human debugging."
+  },
+  {
+    "objectID": "posts/intelligence-per-dollar-navigating/index.html#failover-policy",
+    "href": "posts/intelligence-per-dollar-navigating/index.html#failover-policy",
+    "title": "Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain",
+    "section": "Failover policy",
+    "text": "Failover policy\n\n\n\n\n\n\n\n\nCondition\nRoute to\nRationale\n\n\n\n\nTask tier \\(\\le 2\\) (formatting, summarization)\nFree/local or small model\nROI is dominated by price\n\n\nTask tier \\(\\ge 4\\) and high stakes\nElite reasoning model\nAccuracy is the dominant term\n\n\nDaily spend approaches cap\nCheaper tier or local\nBounded downside\n\n\nProvider outage / rate limit\nSecondary provider\nAvailability insurance\n\n\nLatency budget \\(&lt; 300\\) ms\nFast provider\nResponsiveness over reasoning depth"
+  },
+  {
+    "objectID": "posts/intelligence-per-dollar-navigating/index.html#runnable-router",
+    "href": "posts/intelligence-per-dollar-navigating/index.html#runnable-router",
+    "title": "Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain",
+    "section": "Runnable router",
+    "text": "Runnable router\nscripts/model_roi_router.py scores candidate models by cost subject to a required reasoning tier and latency ceiling:\ndef route(required_tier, in_tokens, out_tokens, max_latency_ms=1000, budget=0.0):\n    candidates = []\n    for name, (_, _, tier, latency) in MODELS.items():\n        if tier &lt; required_tier or latency &gt; max_latency_ms:\n            continue\n        c = cost(name, in_tokens, out_tokens)\n        if budget and c &gt; budget:\n            continue\n        candidates.append((c, latency, name))\n    return min(candidates) if candidates else None\nRun python scripts/model_roi_router.py to see the chosen model for three scenarios (long-context research, high-stakes audit, latency-sensitive chat)."
+  },
+  {
+    "objectID": "posts/intelligence-per-dollar-navigating/index.html#checklist",
+    "href": "posts/intelligence-per-dollar-navigating/index.html#checklist",
+    "title": "Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain",
+    "section": "Checklist",
+    "text": "Checklist\n\nI classified the task’s actual bottleneck (context, reasoning, or latency).\nI checked whether a local/free model clears the task tier.\nI set a spend cap and a failover model.\nI verified current prices and limits before committing to a tier.\nI measured success probability on a small eval, not just vibes."
+  },
+  {
+    "objectID": "posts/intelligence-per-dollar-navigating/index.html#revision-history",
+    "href": "posts/intelligence-per-dollar-navigating/index.html#revision-history",
+    "title": "Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain",
+    "section": "Revision history",
+    "text": "Revision history\n\nv1.0.0 - 01/26/2026"
+  },
+  {
+    "objectID": "posts/intelligence-per-dollar-navigating/index.html#revision-history-1",
+    "href": "posts/intelligence-per-dollar-navigating/index.html#revision-history-1",
+    "title": "Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain",
+    "section": "Revision history",
+    "text": "Revision history\n\nv1.0.0 - 01/26/2026\nQuarto edition — expanded with code, equations, tables, and demos"
+  },
+  {
+    "objectID": "posts/coming-soon/index.html",
+    "href": "posts/coming-soon/index.html",
+    "title": "Coming soon",
+    "section": "",
+    "text": "NoteComing soon\n\n\n\nAl-Khwarizmi is preparing its first issues. This page will be updated as posts are published on the Substack publication."
+  },
+  {
+    "objectID": "posts/coming-soon/index.html#about-al-khwarizmi",
+    "href": "posts/coming-soon/index.html#about-al-khwarizmi",
+    "title": "Coming soon",
+    "section": "About Al-Khwarizmi",
+    "text": "About Al-Khwarizmi\nAl-Khwarizmi delivers clear, practical insights on computer science and software—from algorithms and architecture to agentic AI, 24/7 assistants, and real-world coding and cost trade-offs."
+  },
+  {
+    "objectID": "posts/coming-soon/index.html#planned-themes",
+    "href": "posts/coming-soon/index.html#planned-themes",
+    "title": "Coming soon",
+    "section": "Planned themes",
+    "text": "Planned themes\n\nAlgorithms\nSoftware engineering\nAgentic AI\nInfrastructure & autonomy\nCost & ROI of AI"
+  },
+  {
+    "objectID": "posts/coming-soon/index.html#original-post",
+    "href": "posts/coming-soon/index.html#original-post",
+    "title": "Coming soon",
+    "section": "Original post",
+    "text": "Original post\nThe original Substack placeholder reads: “Coming soon”."
+  },
+  {
+    "objectID": "posts/coming-soon/index.html#revision-history",
+    "href": "posts/coming-soon/index.html#revision-history",
+    "title": "Coming soon",
+    "section": "Revision history",
+    "text": "Revision history\n\nv1.0.0 - 2025-08-08"
+  },
+  {
+    "objectID": "index.html#about",
+    "href": "index.html#about",
+    "title": "Al-Khwarizmi",
+    "section": "About",
+    "text": "About\nAl-Khwarizmi delivers clear, practical insights on computer science and software—from algorithms and architecture to agentic AI, 24/7 assistants, and real-world coding and cost trade-offs."
+  },
+  {
+    "objectID": "index.html#what-you-will-find",
+    "href": "index.html#what-you-will-find",
+    "title": "Al-Khwarizmi",
+    "section": "What you will find",
+    "text": "What you will find\n\nAlgorithms\nSoftware engineering\nAgentic AI\nInfrastructure & autonomy\nCost & ROI of AI"
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html",
+    "href": "posts/architecting-the-limit-logic-engine/index.html",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "",
+    "text": "NoteOriginally published on Substack\n\n\n\nThis is the Quarto edition of “Architecting the Limit Logic Engine: The Tech Behind AI-Refuel”, first published 2026-01-26 on Al-Khwarizmi. It preserves the original essay and adds expanded material—code, equations, tables, and worked examples—that did not fit the newsletter format.\nBuilding a universal usage tracker for AI services presents a unique engineering challenge: asynchronous reset synchronization. Unlike standard subscription models, modern AI tiers use a mix of fixed-time and sliding-window resets."
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html#the-reset-orchestrator",
+    "href": "posts/architecting-the-limit-logic-engine/index.html#the-reset-orchestrator",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "The Reset Orchestrator",
+    "text": "The Reset Orchestrator\nOur backend “Limit Logic” engine is built to handle two primary temporal patterns:\n\nFixed-Point Resets (T_midnight): Traditional daily resets based on UTC or local user time.\nThe Sliding Window (T_usage+T_delta): Systems like Claude 3.5 Sonnet reset Xhours after the first message in a block is sent.\n\nTo calculate this, AI-Refuel utilizes a Redis-backed queuing system. When a user checks a usage box, the system timestamps the entry and schedules a background worker to trigger a “Refill” event at exactly T+5 hours."
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html#data-schema-scalability",
+    "href": "posts/architecting-the-limit-logic-engine/index.html#data-schema-scalability",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "Data Schema & Scalability",
+    "text": "Data Schema & Scalability\nTo support the “Sybil” multi-account system, the data model utilizes a relational structure that separates the Service Identity from the User Account Instance.\nCREATE TABLE user_accounts (\n    id UUID PRIMARY KEY,\n    service_id INT, -- FK to master 'services' table (e.g., ID 4 for Perplexity)\n    account_alias VARCHAR(50), -- e.g., 'Work Gmail'\n    current_usage_count INT DEFAULT 0,\n    last_usage_timestamp TIMESTAMP WITH TIME ZONE,\n    limit_max INT NOT NULL,\n    reset_type VARCHAR(20) -- 'sliding' or 'fixed'\n);"
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html#the-frontend-real-time-state-management",
+    "href": "posts/architecting-the-limit-logic-engine/index.html#the-frontend-real-time-state-management",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "The Frontend: Real-Time State Management",
+    "text": "The Frontend: Real-Time State Management\nSince the dashboard relies on active countdowns, we utilize Zustand for lightweight state management. Each “Fuel Gauge” is a reactive component that pulls from a central useStore hook.\n\nPrecision Timers: We use requestAnimationFrame for the countdown clocks to ensure smooth UI performance without pinning the CPU.\nPriority Routing Algorithm: A simple weighted-choice algorithm analyzes (Current_Usage / Limit_Max) and Time_Until_Reset to rank the “Next Best AI” for the user."
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html#roadmap-the-browser-injection-layer",
+    "href": "posts/architecting-the-limit-logic-engine/index.html#roadmap-the-browser-injection-layer",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "Roadmap: The Browser Injection Layer",
+    "text": "Roadmap: The Browser Injection Layer\nPhase 3 of the project involves a Browser Extension that uses MutationObservers to detect when a “Send” button is clicked on chatgpt.com or claude.ai. This will allow for Zero-Touch Tracking, automatically updating the database without the user needing to manual-check a box.\n\n\n\n\n\n\nTipExpanded in this Quarto edition\n\n\n\nThis companion details the two reset models mathematically, gives the full schema, provides a runnable simulation of the orchestrator and routing score, and sketches the frontend and browser-extension layers."
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html#reset-models",
+    "href": "posts/architecting-the-limit-logic-engine/index.html#reset-models",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "Reset models",
+    "text": "Reset models\n\n\n\n\n\n\n\n\nModel\nMeaning\nNext reset\n\n\n\n\nFixed-point\nResets at a daily boundary\n\\(T_{\\text{reset}} = \\lceil t / T_{\\text{day}} \\rceil T_{\\text{day}}\\)\n\n\nSliding window\nResets \\(W\\) after the first message in a block\n\\(T_{\\text{reset}} = t_{\\text{first}} + W\\)\n\n\n\nFor a sliding window of width \\(W\\), the number of remaining uses at time \\(t\\) is the limit minus the number of usage events in the trailing window:\n\\[\nn_{\\text{used}}(t) = \\bigl|\\{\\, e \\in E : t - W &lt; e.\\text{timestamp} \\le t \\,\\}\\bigr|,\n\\qquad n_{\\text{remaining}}(t) = \\max(0, L - n_{\\text{used}}(t)).\n\\]"
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html#priority-routing-score",
+    "href": "posts/architecting-the-limit-logic-engine/index.html#priority-routing-score",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "Priority routing score",
+    "text": "Priority routing score\nThe weighted-choice algorithm ranks accounts by remaining fraction and time-to-reset:\n\\[\nS_i(t) = w_f \\frac{n^{\\text{remaining}}_i(t)}{L_i}\n        + w_r \\frac{1}{1 + (T^{\\text{reset}}_i - t)/\\tau},\n\\qquad w_f + w_r = 1.\n\\]"
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html#data-schema",
+    "href": "posts/architecting-the-limit-logic-engine/index.html#data-schema",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "Data schema",
+    "text": "Data schema\nCREATE TABLE services (\n    id INT PRIMARY KEY,\n    name VARCHAR(50) NOT NULL,\n    reset_type VARCHAR(20) NOT NULL CHECK (reset_type IN ('fixed', 'sliding')),\n    window_hours INT\n);\n\nCREATE TABLE user_accounts (\n    id UUID PRIMARY KEY,\n    service_id INT REFERENCES services(id),\n    account_alias VARCHAR(50),\n    current_usage_count INT DEFAULT 0,\n    last_usage_timestamp TIMESTAMPTZ,\n    limit_max INT NOT NULL,\n    reset_type VARCHAR(20) NOT NULL\n);\n\nCREATE TABLE usage_events (\n    id BIGSERIAL PRIMARY KEY,\n    account_id UUID REFERENCES user_accounts(id),\n    used_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\nCREATE INDEX ON usage_events (account_id, used_at);"
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html#reset-orchestrator-simulation",
+    "href": "posts/architecting-the-limit-logic-engine/index.html#reset-orchestrator-simulation",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "Reset orchestrator simulation",
+    "text": "Reset orchestrator simulation\nscripts/limit_logic.py implements both reset policies plus the priority score. Core reset calculation:\ndef reset_at(self, now: datetime) -&gt; datetime:\n    if self.reset_type == \"sliding\" and self.first_use:\n        return self.first_use + self.window\n    if self.reset_type == \"fixed\" and self.last_reset:\n        return self.last_reset + timedelta(days=1)\n    return now\nWhen a usage event is recorded, the Redis-backed scheduler would enqueue a refill job for reset_at. Run python scripts/limit_logic.py to see gauges and the next best account."
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html#frontend-reactive-gauges",
+    "href": "posts/architecting-the-limit-logic-engine/index.html#frontend-reactive-gauges",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "Frontend: reactive gauges",
+    "text": "Frontend: reactive gauges\nThe “Fuel Gauge” is a component reading usage/limit from a store. A Zustand sketch:\nimport { create } from 'zustand';\n\nexport const useStore = create((set) =&gt; ({\n  accounts: [],\n  setAccounts: (accounts) =&gt; set({ accounts }),\n  consume: (id) =&gt; set((s) =&gt; ({\n    accounts: s.accounts.map((a) =&gt;\n      a.id === id ? { ...a, used: a.used + 1 } : a),\n  })),\n}));\nFor smooth countdowns, drive the clock with requestAnimationFrame rather than a high-frequency interval so the UI does not pin the CPU:\nfunction tick(update) {\n  let raf;\n  const loop = () =&gt; { update(Date.now()); raf = requestAnimationFrame(loop); };\n  raf = requestAnimationFrame(loop);\n  return () =&gt; cancelAnimationFrame(raf);\n}"
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html#browser-injection-layer-roadmap",
+    "href": "posts/architecting-the-limit-logic-engine/index.html#browser-injection-layer-roadmap",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "Browser-injection layer (roadmap)",
+    "text": "Browser-injection layer (roadmap)\nA MutationObserver watches the send button and records a usage event without manual checkboxes:\nconst observer = new MutationObserver(() =&gt; {\n  const send = document.querySelector('[data-testid=\"send-button\"]');\n  if (send && !send.dataset.tracked) {\n    send.dataset.tracked = '1';\n    send.addEventListener('click', () =&gt; reportUsage(location.hostname));\n  }\n});\nobserver.observe(document.body, { childList: true, subtree: true });"
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html#architecture-checklist",
+    "href": "posts/architecting-the-limit-logic-engine/index.html#architecture-checklist",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "Architecture checklist",
+    "text": "Architecture checklist\n\nSliding windows timestamp the first message in a block.\nFixed resets use a consistent timezone (UTC or user-local, documented).\nRefill jobs are idempotent and survive restarts.\nPriority score weights are configurable.\nTimers use server time; the client only displays.\nThe extension reports events to a user-owned endpoint only."
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html#revision-history",
+    "href": "posts/architecting-the-limit-logic-engine/index.html#revision-history",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "Revision history",
+    "text": "Revision history\n\nv1.0.0 - :01/25/2026"
+  },
+  {
+    "objectID": "posts/architecting-the-limit-logic-engine/index.html#revision-history-1",
+    "href": "posts/architecting-the-limit-logic-engine/index.html#revision-history-1",
+    "title": "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel",
+    "section": "Revision history",
+    "text": "Revision history\n\nv1.0.0 - :01/25/2026\nQuarto edition — expanded with code, equations, tables, and demos"
+  },
+  {
+    "objectID": "posts/index.html",
+    "href": "posts/index.html",
+    "title": "Posts",
+    "section": "",
+    "text": "Every post from Al-Khwarizmi. Original publication: https://alkhwarizm.substack.com.\n\n\n\n\n\n\n\n\n\n   \n    \n    \n      Order By\n      Default\n      \n        Date - Oldest\n      \n      \n        Date - Newest\n      \n      \n        Title\n      \n    \n  \n    \n      \n      \n    \n\n\n\n\n\nArchitecting the Limit Logic Engine: The Tech Behind AI-Refuel\n\n\n\nAl-Khwarizmi\n\n\n\n\n\n\n2026-01-26\n\n\n\n\n\n\n\nIntelligence-per-Dollar: Navigating the ROI of the Agentic Brain\n\n\n\nai agent\n\nai\n\ngenerative ai\n\nllm\n\nagentic ai\n\n\n\n\n\n\n2026-01-26\n\n\n\n\n\n\n\nClawdbot: The Rise of the “Agentic Operating System”\n\n\n\nautomation\n\nai agent\n\nai\n\ngenerative ai\n\nclawdbot\n\ntechnology\n\nagentic ai\n\n\n\n\n\n\n2026-01-26\n\n\n\n\n\n\n\nThe Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure\n\n\n\nAl-Khwarizmi\n\n\n\n\n\n\n2026-01-26\n\n\n\n\n\n\n\nComing soon\n\n\n\nAl-Khwarizmi\n\n\n\n\n\n\n2025-08-08\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "",
+    "text": "NoteOriginally published on Substack\n\n\n\nThis is the Quarto edition of “Clawdbot: The Rise of the”Agentic Operating System””, first published 2026-01-26 on Al-Khwarizmi. It preserves the original essay and adds expanded material—code, equations, tables, and worked examples—that did not fit the newsletter format.\nThe dream of a “Personal AI” has long been hampered by the dual friction of latency and context. Most current solutions are either wrappers around web-based chat interfaces or siloed apps that cannot truly “see” the rest of your digital life. Clawdbot, an open-source project by Peter Steinberger, represents a fundamental shift toward what we might call the “Agentic Operating System.” It is a local-first, distributed framework that turns your personal devices into a unified AI mesh. Unlike traditional AI that simply suggests, Clawdbot is designed to execute."
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#the-gateway-as-a-distributed-control-plane",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#the-gateway-as-a-distributed-control-plane",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "The Gateway as a Distributed Control Plane",
+    "text": "The Gateway as a Distributed Control Plane\nAt its core, Clawdbot is not just an application but a sophisticated Gateway. Architecturally, it functions as a central daemon written in Node.js that stays persistently online. Instead of a traditional request-response cycle, the Gateway maintains a persistent WebSocket network. This is the secret sauce that enables true agentic behavior, allowing the AI to initiate actions without waiting for a user prompt. If a cron job triggers, the Gateway can wake up an agent, have it browse a site, and send you a push notification, all without a single browser tab being open.\nWithin this Gateway, several key components work in tandem. Session isolation ensures that every conversation is treated as a unique workspace, keeping tool permissions and memory contexts separate and secure. Furthermore, the system is designed with model failover in mind. While it defaults to high-reasoning models like Claude 3.5 or 4.5, it can automatically rotate to OpenAI or local Ollama instances for trivial tasks or during service outages. To solve the persistent problem of remote access, Clawdbot integrates Tailscale Serve and Funnel. This allows your phone to communicate with your home-based computer through an encrypted tunnel, effectively bypassing the need for complex VPNs or port forwarding."
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#multi-channel-abstraction-and-the-media-pipeline",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#multi-channel-abstraction-and-the-media-pipeline",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "Multi-Channel Abstraction and the Media Pipeline",
+    "text": "Multi-Channel Abstraction and the Media Pipeline\nOne of Clawdbot’s most impressive technical feats is its channel layer. It treats every messaging platform as a simple input/output pipe, allowing you to interact with your system wherever you already communicate. For instance, it utilizes the Baileys library to simulate multi-device web protocols for WhatsApp and uses grammY to power robust interactions for Telegram. For users within the Apple ecosystem, it offers deep integration via the macOS imsg protocol and BlueBubbles, while also supporting native socket modes for Discord and Slack.\nThe technical challenge of this layer is the group routing logic. Clawdbot implements mention gating and reply tags, which allow the agent to distinguish when it is being addressed in a busy group chat versus a direct message. This intelligence extends to its media pipeline. The system can automatically transcribe voice notes from WhatsApp or perform OCR on images from Discord before passing the distilled data to the LLM for processing."
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#the-node-system-and-edge-execution",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#the-node-system-and-edge-execution",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "The Node System and Edge Execution",
+    "text": "The Node System and Edge Execution\nIf the Gateway acts as the brain, the Nodes serve as the hands. A Node is a lightweight client running on your macOS, iOS, or Android device. Through the node.invoke protocol, the AI can perform physical actions like taking a photo with your iPhone or running a script on your Mac.\nOne of the most powerful tools in this arsenal is system.run, which allows the agent to execute shell commands. It manages macOS Transparency, Consent, and Control (TCC) permissions gracefully, requesting access for screen recording or camera usage only when a specific tool requires it. Another standout feature is the Live Canvas, powered by A2UI. Instead of just sending text, the agent can push a React-based UI to your screen, allowing for real-time collaboration on data visualizations or complex forms. When combined with ElevenLabs for voice and local speech-to-text, these Nodes enable an always-on voice interface that feels like a natural extension of your workflow."
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#the-lobster-shell-security-and-the-liability-of-autonomy",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#the-lobster-shell-security-and-the-liability-of-autonomy",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "The Lobster Shell: Security and the Liability of Autonomy",
+    "text": "The Lobster Shell: Security and the Liability of Autonomy\nGranting an AI access to your private messages and system shell is inherently dangerous, which is why Clawdbot implements a strict pairing policy. Every inbound message is treated as a potential prompt injection until verified. New users cannot interact with your bot until they are approved via the command-line interface using a pairing code. You can also define a global DM policy where, in pairing mode, unknown senders are entirely ignored to prevent unauthorized access. For high-stakes operations, elevated access for commands like root execution or screen recording can be toggled per session, ensuring the agent does not maintain “god mode” by default.\nHowever, the primary reason to hesitate is simple: you are giving an AI shell access to your life. This isn’t ChatGPT in a browser tab. This is an autonomous agent that can run commands on your server, read and write your files, send emails from your account, and message people as you, 24/7, while you sleep. If configured incorrectly, this “assistant” becomes an unprecedented liability. The threat of prompt injection is no longer theoretical, as Clawdbot is designed to monitor your world by reading incoming emails and browsing the web, meaning it is constantly consuming untrusted input. The UK’s National Cyber Security Centre has warned that prompt injection is nearly impossible to eliminate entirely from LLMs, and in one community test, a hidden instruction in an incoming email caused an agent to delete an entire inbox. You aren’t just installing software; you are installing a massive attack surface that OWASP ranks as the #1 vulnerability in AI applications."
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#the-financial-black-hole-and-technical-debt",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#the-financial-black-hole-and-technical-debt",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "The Financial Black Hole and Technical Debt",
+    "text": "The Financial Black Hole and Technical Debt\nWhile enthusiasts talk about the “$5 server,” few mention the API bill. High-reasoning models required for autonomous tasks, such as Claude 4.5 Opus, come with a heavy price tag. Unlike a chatbot, an agent performs recursive research and multi-step file processing, and some heavy users have reported bills exceeding $100 in a single 24-hour period. If you hit your usage cap mid-task, your autonomous workflow simply stops.\nFurthermore, the setup guides often skip the “unhappy path”. Most viral threads don’t show the pairing approval step that everyone forgets, the Node.js version conflicts, or the complex sandbox configuration required to prevent catastrophic failures. Clawdbot is infrastructure that requires you to understand Linux basics, API authentication, and token scoping. If these terms are unfamiliar, the gap between “install script finished” and “safely deployed agent” is dangerously wide. We saw this pattern with Claude Code: the initial hype was followed by the reality of context limits and spiraling costs."
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#theoretically-possible-use-cases-and-creative-workflows",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#theoretically-possible-use-cases-and-creative-workflows",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "Theoretically Possible Use Cases and Creative Workflows",
+    "text": "Theoretically Possible Use Cases and Creative Workflows\nClawdbot has direct access to your filesystem, making it a powerful autonomous janitor and librarian for your data. You can have it monitor your downloads folder to automatically unzip, scan for malware, and move files to specific project directories based on their content. For developers, it can autonomously manage backups or perform system health monitoring, proactively messaging you if your server is running hot. By treating messaging platforms as I/O pipes, it acts as a sophisticated Executive Assistant that lives in your pocket, performing Inbox Zero triage or summarizing busy Discord channels.\nBecause Clawdbot can control a managed Chromium instance, it is an elite tool for autonomous research and web automation, capable of monitoring competitor sites for pricing changes or acting as a personal fact-checker during live conversations. For engineers, it functions as a Headless Junior Developer that has terminal access and can understand the context of an entire repository, performing autonomous code reviews or mass refactoring. It even assists in creative workflows, such as repurposed social media content generation or automated video summarization by transcribing audio and distilling core arguments. With its cron-job and heartbeat functionality, it transitions into a proactive life-management system, pull health stats from an API or managing your finances by scraping bank statements to render a visual budget on the Live Canvas."
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#conclusion-deployment-or-delay",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#conclusion-deployment-or-delay",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "Conclusion: Deployment or Delay?",
+    "text": "Conclusion: Deployment or Delay?\nDo not let FOMO drive your decision. Install Clawdbot if you are comfortable with the command line, understand the security implications, and have a budget for experimental API costs. If you want it to “just work” out of the box without reading documentation, you will likely waste time and money. The future of personal AI is agents that live in your workflow, but early glimpses come with early adopter pain. Do it right—run the security audit, enable sandbox mode, and scope your tokens—or don’t do it at all."
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#sources",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#sources",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "Sources",
+    "text": "Sources\n\nClawdbot GitHub Repository\nPeter Steinberger’s Engineering Blog\nI Spent 40 Hours Researching Clawdbot (Shruti Mishra on X)\nA2UI: Agentic UI Documentation\nTailscale Funnel Documentation"
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#security-first",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#security-first",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "Security first",
+    "text": "Security first\nGiving an agent shell access to your accounts and filesystem means installing a large attack surface. Treat every inbound message as untrusted input and keep elevated permissions off by default."
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#component-map",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#component-map",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "Component map",
+    "text": "Component map\n\n\n\n\n\n\n\n\nComponent\nWhat it does\nSecurity note\n\n\n\n\nGateway\nPersistent Node.js daemon with WebSocket control plane\nKeep updated; bind behind Tailscale\n\n\nSession isolation\nSeparates conversations, permissions, memory\nDo not share tool scopes across sessions\n\n\nModel failover\nRotates to cheaper/backup models\nCap spend and log routing decisions\n\n\nTailscale Serve/Funnel\nEncrypted remote access\nRestrict ACLs; avoid exposing publicly\n\n\nChannels\nWhatsApp (Baileys), Telegram (grammY), iMessage/BlueBubbles, Discord/Slack\nMention/reply gating prevents group misfires\n\n\nMedia pipeline\nVoice transcription, OCR\nDistilled text still counts as untrusted\n\n\nNodes\nnode.invoke, system.run, Live Canvas (A2UI)\nGate shell access; require explicit consent\n\n\nPairing policy\nCLI approval code for new senders\nDefault to ignoring unknown DMs"
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#threat-model",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#threat-model",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "Threat model",
+    "text": "Threat model\n\n\n\n\n\n\n\n\nThreat\nMechanism\nMitigation\n\n\n\n\nPrompt injection\nMalicious email/web page instructs the agent\nTreat content as data, not instructions; sandbox; human confirmation for destructive actions\n\n\nUnauthorized access\nUnknown sender messages the bot\nPairing code; ignore unknown DMs; restrict channels\n\n\nOver-broad permissions\nAgent has root/screen access by default\nPer-session elevation only; least privilege\n\n\nRunaway cost\nRecursive multi-step research burns tokens\nHard daily budget cap; failover to cheap/local models\n\n\nData exfiltration\nAgent reads private files/messages\nScope filesystem access; audit logs; local inference for sensitive data\n\n\nSupply-chain\nMalicious dependency or update\nPin versions; review updates; isolated user account"
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#expected-loss-and-spend-caps",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#expected-loss-and-spend-caps",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "Expected loss and spend caps",
+    "text": "Expected loss and spend caps\nFor a prompt-injection event with probability \\(p_{\\text{inj}}\\) per untrusted input and potential impact \\(I\\) on the affected asset, expected loss per input is\n\\[\n\\mathbb{E}[L] = p_{\\text{inj}} \\cdot I .\n\\]\nBecause \\(I\\) can be catastrophic (an entire inbox or private files), a small \\(p_{\\text{inj}}\\) still motivates least privilege. Likewise, expected daily API cost is\n\\[\n\\mathbb{E}[C] = \\sum_{k} r_k\\, c_k\\, t_k ,\n\\]\nwhere \\(r_k\\) is requests/hour of type \\(k\\), \\(c_k\\) tokens cost per request, and \\(t_k\\) active hours. Cap \\(\\mathbb{E}[C]\\) with a hard guard:\nclass TokenBudgetGuard:\n    def check(self, in_tokens, out_tokens):\n        estimate = (self.price_in * in_tokens + self.price_out * out_tokens) / 1_000_000\n        if self.spent + estimate &gt; self.daily_usd:\n            raise RuntimeError(\"Budget exceeded\")\n        return estimate\nThe full version is in scripts/token_budget_guard.py."
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#a-minimal-safe-config-sketch",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#a-minimal-safe-config-sketch",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "A minimal safe-config sketch",
+    "text": "A minimal safe-config sketch\n{\n  \"pairing\": { \"enabled\": true, \"default_dm_policy\": \"ignore_unknown\" },\n  \"sandbox\": { \"enabled\": true, \"allow_shell\": false, \"elevate_per_session\": true },\n  \"budget\": { \"daily_usd\": 2.0, \"failover_to_local\": true },\n  \"channels\": { \"whatsapp\": false, \"telegram\": true, \"discord\": false },\n  \"tools\": { \"screen_recording\": false, \"filesystem_write\": \"workspace_only\" }\n}"
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#pre-deployment-checklist",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#pre-deployment-checklist",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "Pre-deployment checklist",
+    "text": "Pre-deployment checklist\n\nPairing enabled; unknown DMs ignored by default.\nShell/root/screen access disabled by default and elevated per session.\nSandbox mode on; filesystem writes restricted to a workspace.\nDaily spend cap and failover to local/cheap model configured.\nUntrusted inputs (email, web) never auto-trigger destructive tools.\nLogs and audit trail enabled; backups of critical data exist.\nTokens scoped to the minimum required and stored securely."
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#revision-history",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#revision-history",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "Revision history",
+    "text": "Revision history\n\nv1.0.0 - 01/26/2026"
+  },
+  {
+    "objectID": "posts/the-infrastructure-of-autonomy-a/index.html#revision-history-1",
+    "href": "posts/the-infrastructure-of-autonomy-a/index.html#revision-history-1",
+    "title": "Clawdbot: The Rise of the “Agentic Operating System”",
+    "section": "Revision history",
+    "text": "Revision history\n\nv1.0.0 - 01/26/2026\nQuarto edition — expanded with code, equations, tables, and demos"
+  }
+]

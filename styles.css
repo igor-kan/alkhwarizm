@@ -1,0 +1,437 @@
+/* ==========================================================================
+   Notion.so Theme for Quarto (Light & Dark)
+   ========================================================================== */
+
+/* Global Typography & Reset */
+:root {
+  --notion-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
+}
+
+/* Light Mode (Default & body.quarto-light) */
+:root, body.quarto-light, [data-bs-theme="light"] {
+  --notion-bg: #ffffff;
+  --notion-text: #37352f;
+  --notion-text-muted: #787774;
+  --notion-surface: #f7f6f3;
+  --notion-border: #edece9;
+  --notion-border-subtle: rgba(55, 53, 47, 0.09);
+  --notion-hover: rgba(55, 53, 47, 0.06);
+  --notion-link: #37352f;
+  --notion-link-hover: #0b6e99;
+  --notion-code-bg: #f7f6f3;
+  --notion-code-color: #eb5757;
+  --notion-tag-bg: rgba(227, 226, 224, 0.5);
+  --notion-nav-bg: #ffffff;
+}
+
+/* Dark Mode (body.quarto-dark) */
+body.quarto-dark, [data-bs-theme="dark"] {
+  --notion-bg: #191919;
+  --notion-text: #d4d4d4;
+  --notion-text-muted: #9b9b9b;
+  --notion-surface: #202020;
+  --notion-border: #2e2e2e;
+  --notion-border-subtle: rgba(255, 255, 255, 0.09);
+  --notion-hover: rgba(255, 255, 255, 0.055);
+  --notion-link: #d4d4d4;
+  --notion-link-hover: #529cca;
+  --notion-code-bg: #222222;
+  --notion-code-color: #ff7b72;
+  --notion-tag-bg: rgba(255, 255, 255, 0.08);
+  --notion-nav-bg: #191919;
+}
+
+/* Base Document Styling */
+body {
+  font-family: var(--notion-font);
+  background-color: var(--notion-bg) !important;
+  color: var(--notion-text) !important;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Navbar */
+.navbar {
+  background-color: var(--notion-nav-bg) !important;
+  border-bottom: 1px solid var(--notion-border) !important;
+  box-shadow: none !important;
+}
+
+.navbar .navbar-brand {
+  color: var(--notion-text) !important;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.navbar .nav-link {
+  color: var(--notion-text) !important;
+  font-size: 0.95rem;
+  border-radius: 4px;
+  padding: 0.35rem 0.65rem !important;
+  transition: background-color 0.15s ease;
+}
+
+.navbar .nav-link:hover {
+  background-color: var(--notion-hover) !important;
+  color: var(--notion-text) !important;
+}
+
+.navbar-toggler {
+  border-color: var(--notion-border) !important;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--notion-text) !important;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Links */
+a {
+  color: var(--notion-link);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--notion-link-hover);
+  text-decoration: underline;
+}
+
+/* Sidebar & TOC */
+#quarto-sidebar, .sidebar {
+  background-color: var(--notion-bg) !important;
+  border-right: 1px solid var(--notion-border) !important;
+}
+
+#quarto-margin-sidebar .nav-link, .toc-actions .nav-link {
+  color: var(--notion-text-muted) !important;
+}
+
+#quarto-margin-sidebar .nav-link.active, .toc-actions .nav-link.active {
+  color: var(--notion-text) !important;
+  font-weight: 500;
+}
+
+/* Code & Preformatted */
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background-color: var(--notion-code-bg);
+  color: var(--notion-code-color);
+  padding: 0.15em 0.35em;
+  border-radius: 3px;
+  font-size: 85%;
+}
+
+pre {
+  background-color: var(--notion-code-bg) !important;
+  border: 1px solid var(--notion-border) !important;
+  border-radius: 6px;
+  padding: 1rem;
+}
+
+pre code {
+  color: var(--notion-text) !important;
+  background: transparent !important;
+  padding: 0;
+}
+
+/* Tables */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.5rem 0;
+  color: var(--notion-text) !important;
+}
+
+th, td {
+  border: 1px solid var(--notion-border) !important;
+  padding: 0.6rem 0.8rem;
+}
+
+th {
+  background-color: var(--notion-surface) !important;
+  font-weight: 600;
+}
+
+/* Inputs, Filter Bars & Search Boxes */
+input.form-control, 
+.form-select,
+.quarto-listing-filter,
+#quarto-search input,
+.search-input {
+  background-color: var(--notion-surface) !important;
+  border: 1px solid var(--notion-border) !important;
+  color: var(--notion-text) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+input.form-control:focus, 
+.form-select:focus {
+  border-color: var(--notion-link-hover) !important;
+  background-color: var(--notion-surface) !important;
+  color: var(--notion-text) !important;
+}
+
+input::placeholder {
+  color: var(--notion-text-muted) !important;
+}
+
+/* Listings (Search, Filters, Tables, Categories) */
+.quarto-listing-category {
+  background-color: var(--notion-tag-bg) !important;
+  color: var(--notion-text) !important;
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.85rem;
+  border: 1px solid var(--notion-border-subtle);
+}
+
+.quarto-listing-category:hover {
+  background-color: var(--notion-hover) !important;
+}
+
+.quarto-listing-table tr:hover {
+  background-color: var(--notion-hover) !important;
+}
+
+/* Notion-Style Minimal Hero Banner */
+.hero-banner {
+  padding: 2rem 1.5rem;
+  background-color: var(--notion-surface);
+  color: var(--notion-text);
+  border: 1px solid var(--notion-border);
+  border-radius: 6px;
+  margin-bottom: 2rem;
+}
+
+.hero-banner h1 {
+  color: var(--notion-text) !important;
+  margin-bottom: 0.5rem;
+}
+
+.hero-banner h3 {
+  color: var(--notion-text-muted) !important;
+  font-weight: 400;
+  font-size: 1.15rem;
+}
+
+/* Notion-Style Cards */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+}
+
+.course-card {
+  border: 1px solid var(--notion-border);
+  border-radius: 6px;
+  padding: 1.25rem;
+  background-color: var(--notion-bg);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.course-card:hover {
+  background-color: var(--notion-surface);
+  border-color: var(--notion-text-muted);
+  transform: translateY(-2px);
+}
+
+.course-card h3 {
+  margin-top: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.course-card p {
+  color: var(--notion-text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 0;
+}
+
+/* Callouts */
+.callout {
+  border-radius: 6px !important;
+  border-left-width: 3px !important;
+  background-color: var(--notion-surface) !important;
+  border-color: var(--notion-border) !important;
+}
+
+/* Footer */
+footer.footer, .nav-footer {
+  background-color: var(--notion-bg) !important;
+  border-top: 1px solid var(--notion-border) !important;
+  color: var(--notion-text-muted) !important;
+  padding: 1.25rem 0;
+  font-size: 0.85rem;
+}
+
+.nav-footer-center p {
+  margin-bottom: 0;
+  color: var(--notion-text-muted) !important;
+}
+
+/* ==========================================================================
+   Programmatic Figures, Diagrams, and Images Responsive Sizing & Framing
+   ========================================================================== */
+
+/* Enforce responsive centering and page containment on all Quarto figure containers */
+figure, 
+.quarto-figure, 
+.quarto-float-fig,
+.quarto-figure-center {
+  margin: 1.85rem auto !important;
+  text-align: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+
+/* Ensure images never exceed reading width or viewport height, and scale proportionately */
+figure img, 
+.figure-img, 
+.quarto-figure img, 
+.cell-output-display img,
+.quarto-float-fig img,
+.quarto-figure-center img {
+  display: block !important;
+  margin: 0 auto !important;
+  max-width: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  max-height: 480px !important; /* Prevents large diagrams from overtaking the entire screen height */
+  object-fit: contain !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Hover subtle focus on figures */
+figure img:hover,
+.figure-img:hover,
+.cell-output-display img:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.09) !important;
+}
+
+/* Clean Notion border and background wrapper in Light Mode */
+body.quarto-light figure img,
+body.quarto-light .figure-img,
+body.quarto-light .cell-output-display img {
+  border: 1px solid var(--notion-border) !important;
+  background-color: #ffffff !important;
+}
+
+/* Dark Mode Frame: cleanly enclosed canvas */
+body.quarto-dark figure img,
+body.quarto-dark .figure-img,
+body.quarto-dark .cell-output-display img {
+  border: 1px solid var(--notion-border) !important;
+  background-color: #ffffff !important;
+}
+
+/* Figure Captions */
+.figure-caption, 
+figcaption, 
+.quarto-float-caption,
+.quarto-float-caption-bottom {
+  display: block !important;
+  font-size: 0.88rem !important;
+  color: var(--notion-text-muted) !important;
+  margin-top: 0.65rem !important;
+  margin-bottom: 0.5rem !important;
+  text-align: center !important;
+  line-height: 1.5 !important;
+  max-width: 90% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* Mobile & Tablet Viewport Adaptability */
+@media (max-width: 768px) {
+  figure img, 
+  .figure-img, 
+  .quarto-figure img, 
+  .cell-output-display img,
+  .quarto-float-fig img {
+    max-height: 360px !important;
+    width: 100% !important;
+  }
+}
+
+/* ==========================================================================
+   Mermaid Diagrams & Flowcharts Legibility Enhancement
+   ========================================================================== */
+.cell-output-display:has(.mermaid),
+.cell-output-display .mermaid,
+figure:has(.mermaid),
+.mermaid {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  margin: 2rem auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  background-color: var(--notion-surface) !important;
+  padding: 1.5rem !important;
+  border: 1px solid var(--notion-border) !important;
+  border-radius: 8px !important;
+}
+
+.mermaid svg {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+/* Ensure crisp contrast for SVG text without overriding computed box metrics */
+.mermaid svg text,
+.mermaid svg .node text,
+.mermaid svg .label text,
+.mermaid svg .edgeLabel text,
+.mermaid svg .cluster text {
+  font-family: var(--notion-font) !important;
+  fill: var(--notion-text) !important;
+}
+
+/* Dark mode support for Mermaid nodes and links */
+body.quarto-dark .mermaid {
+  background-color: #202020 !important;
+  border-color: #2e2e2e !important;
+}
+
+body.quarto-dark .mermaid svg text,
+body.quarto-dark .mermaid svg .node text,
+body.quarto-dark .mermaid svg .label text,
+body.quarto-dark .mermaid svg .edgeLabel text,
+body.quarto-dark .mermaid svg .cluster text {
+  fill: #e8e8e8 !important;
+}
+
+body.quarto-dark .mermaid svg .node rect,
+body.quarto-dark .mermaid svg .node polygon,
+body.quarto-dark .mermaid svg .node circle {
+  fill: #292929 !important;
+  stroke: #4d4d4d !important;
+}
+
+body.quarto-dark .mermaid svg .cluster rect {
+  fill: #1a1a1a !important;
+  stroke: #3a3a3a !important;
+}
+
+body.quarto-dark .mermaid svg .edgePath .path {
+  stroke: #888888 !important;
+}
+
+body.quarto-dark .mermaid svg .marker {
+  fill: #888888 !important;
+  stroke: #888888 !important;
+}
