@@ -1,0 +1,144 @@
+---
+title: "The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure"
+subtitle: "Computer science, software, and agentic AI"
+description: "The high-performance future of personal AI often sounds expensive, but a “Lobster Way” deployment can be built almost entirely on the back of industry-standard free tiers."
+author: "Igor Kan"
+date: "2026-01-26"
+categories: ["Al-Khwarizmi"]
+format:
+  html:
+    toc: true
+    toc-depth: 3
+---
+
+::: {.callout-note}
+## Originally published on Substack
+This is the Quarto edition of ["The Zero-Budget Assistant: Building a 24/7 Agent on Always-Free Infrastructure"](https://alkhwarizm.substack.com/p/the-zero-budget-assistant-building), first published 2026-01-26 on [Al-Khwarizmi](https://alkhwarizm.substack.com). It preserves the original essay and adds expanded material—code, equations, tables, and worked examples—that did not fit the newsletter format.
+:::
+
+
+The high-performance future of personal AI often sounds expensive, but a “Lobster Way” deployment can be built almost entirely on the back of industry-standard free tiers. Finding the right home for your Clawdbot Gateway is the first hurdle in achieving 24/7 autonomy without a recurring monthly bill.
+
+## The Always-Free Infrastructure Layer
+
+The “Gold Standard” for free cloud power remains the Oracle Cloud Always Free tier, which provides a massive capacity that most other providers cannot match. Specifically, you can claim up to four ARM Ampere A1 Compute instances with a total of 24GB of RAM. This is more than enough overhead to run a heavy agent, a managed Chromium instance for web scraping, and a local vector database simultaneously. Because demand for these ARM instances is extremely high, developers often have to check for regional capacity daily or choose less crowded data centers during the initial signup process.
+
+Google Cloud Platform serves as a reliable secondary option with its perpetual e2-micro instance. While it only offers 1GB of RAM, it is a perfect “Watchdog” node. You can configure it to monitor your primary Oracle Gateway and send a notification if the main server goes offline. To connect these fragmented cloud pieces to your phone or laptop, Tailscale’s Free Personal Tier is an essential tool, providing an encrypted tunnel for up to 100 devices. This ensures that your WhatsApp or Telegram messages reach your home-based or cloud-based Gateway without exposing your server to the public internet.
+
+## Intelligence Without the API Bill
+
+The most significant operational cost of an autonomous agent is the API token burn, but this can be bypassed through a hybrid strategy of local and specialized “brains”. For the ultimate return on investment, running local inference via Ollama allows you to process high volumes of private data—such as personal chat histories or local file systems—with zero per-token costs. This local-first approach is the safest way to give an agent “shell access” to your life, as the reasoning happens entirely on your hardware rather than in a third-party cloud.
+
+When local power isn’t enough, Google AI Studio currently offers a generous free tier for Gemini 1.5 Pro and Flash. This is particularly valuable for complex academic research or project management because of its massive context window, which can hold over a million tokens in active memory. Meanwhile, providers like Groq offer an incredibly fast free tier for open-source models, which is ideal for real-time messaging bots that require near-instant responses rather than deep, long-form reasoning.
+
+::: {.callout-tip}
+## Expanded in this Quarto edition
+This companion turns the "zero-budget assistant" into an annotated stack: a
+resource-budget formulation, a reference architecture, configuration snippets,
+and a runnable capacity checker. Free-tier terms and regional capacity change;
+verify before deploying.
+:::
+
+## The always-free infrastructure stack
+
+| Layer | Service | Free allowance (at time of writing) | Role |
+|---|---|---|---|
+| Compute | Oracle Cloud Always Free | Up to 4 ARM Ampere A1 instances / 24 GB RAM total | Primary agent gateway, browser, vector DB |
+| Watchdog | Google Cloud e2-micro | 1 GB RAM | Monitoring/fallback node |
+| Networking | Tailscale Free Personal | Up to 100 devices | Encrypted tunnel to phone/laptop |
+| Local inference | Ollama | Runs on your hardware | Zero-token private processing |
+| Cloud reasoning | Google AI Studio (Gemini 1.5) | Free tier with large context | Long-context research |
+| Fast inference | Groq | Free tier for open models | Low-latency chat bots |
+
+> Note: ARM capacity is often unavailable in popular regions; availability and
+> free-tier limits are subject to change.
+
+## Resource budget as a constraint
+
+The 24 GB of free ARM RAM is the binding constraint. If workload $i$ needs
+$m_i$ GB, a feasible allocation satisfies
+
+$$
+\sum_{i \in S} m_i \;\le\; 24\ \text{GB}.
+$$
+
+For example, an agent gateway (4 GB), a managed Chromium (2 GB), a vector DB
+(4 GB), and a local 7B model (8 GB) total 18 GB—comfortably within budget.
+`scripts/resource_budget.py` finds the largest feasible workload subset.
+
+## Redundancy across the free nodes
+
+If the primary gateway has availability $A_p$ and the watchdog/fallback path has
+$A_w$, a simple series-redundancy model for the combined path is
+
+$$
+A_{\text{sys}} = 1 - (1 - A_p)(1 - A_w).
+$$
+
+The point is qualitative: a tiny watchdog node that can notify you or restart
+the primary is cheap insurance even with modest availability.
+
+## Reference architecture
+
+```text
+Phone / laptop
+     │  (Tailscale encrypted tunnel)
+     ▼
+┌──────────────────────────┐        ┌───────────────────┐
+│ Oracle Always Free ARM   │        │ GCP e2-micro      │
+│  • agent gateway         │◀──────▶│  • watchdog       │
+│  • managed Chromium      │ health │  • alerting       │
+│  • vector DB             │  check │                   │
+│  • Ollama (local model)  │        └───────────────────┘
+└───────────┬──────────────┘
+            │ only when local is insufficient
+            ▼
+   Gemini 1.5 free tier / Groq free tier
+```
+
+## Configuration snippets
+
+```bash
+# 1) Encrypted access without exposing the server
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up
+sudo tailscale serve --bg 8080
+
+# 2) Local inference daemon
+ollama serve &
+ollama pull llama3.1:8b
+```
+
+```yaml
+# docker-compose.yml (sketch)
+services:
+  gateway:
+    image: ghcr.io/example/agent-gateway:latest
+    restart: unless-stopped
+    mem_limit: 4g
+    volumes:
+      - ./data:/data
+  vector-db:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    mem_limit: 4g
+```
+
+## Cost and capacity checklist
+
+- [ ] Every component fits within the free-tier RAM/CPU/egress limits.
+- [ ] A watchdog monitors the primary and alerts on failure.
+- [ ] Secrets are stored outside the repo and rotated.
+- [ ] Private data stays on local inference by default.
+- [ ] Cloud inference is used only for overflow tasks with a budget cap.
+- [ ] Tailscale ACLs restrict access to your own devices.
+- [ ] Free-tier terms and regional capacity are re-checked before relying on them.
+
+## Revision history
+
+- v1.0.0 - 01/26/2026
+
+## Revision history
+
+- v1.0.0 - 01/26/2026
+- Quarto edition — expanded with code, equations, tables, and demos

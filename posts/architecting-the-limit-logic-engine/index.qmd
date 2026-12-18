@@ -1,0 +1,199 @@
+---
+title: "Architecting the Limit Logic Engine: The Tech Behind AI-Refuel"
+subtitle: "Computer science, software, and agentic AI"
+description: "Building a universal usage tracker for AI services presents a unique engineering challenge: asynchronous reset synchronization. Unlike standard subscription models, modern AI tiers use a mix of fixed-time and sliding-window resets."
+author: "Igor Kan"
+date: "2026-01-26"
+categories: ["Al-Khwarizmi"]
+format:
+  html:
+    toc: true
+    toc-depth: 3
+---
+
+::: {.callout-note}
+## Originally published on Substack
+This is the Quarto edition of ["Architecting the Limit Logic Engine: The Tech Behind AI-Refuel"](https://alkhwarizm.substack.com/p/architecting-the-limit-logic-engine), first published 2026-01-26 on [Al-Khwarizmi](https://alkhwarizm.substack.com). It preserves the original essay and adds expanded material—code, equations, tables, and worked examples—that did not fit the newsletter format.
+:::
+
+
+Building a universal usage tracker for AI services presents a unique engineering challenge: **asynchronous reset synchronization.** Unlike standard subscription models, modern AI tiers use a mix of fixed-time and sliding-window resets.
+
+## The Reset Orchestrator
+
+Our backend “Limit Logic” engine is built to handle two primary temporal patterns:
+
+- **Fixed-Point Resets (**`T_midnight`**):** Traditional daily resets based on UTC or local user time.
+
+- **The Sliding Window (**`T_usage+T_delta`**):** Systems like Claude 3.5 Sonnet reset Xhours after the *first* message in a block is sent.
+
+To calculate this, AI-Refuel utilizes a **Redis-backed queuing system**. When a user checks a usage box, the system timestamps the entry and schedules a background worker to trigger a “Refill” event at exactly T+5 hours.
+
+## Data Schema & Scalability
+
+To support the “Sybil” multi-account system, the data model utilizes a relational structure that separates the **Service Identity** from the **User Account Instance**.
+
+    CREATE TABLE user_accounts (
+        id UUID PRIMARY KEY,
+        service_id INT, -- FK to master 'services' table (e.g., ID 4 for Perplexity)
+        account_alias VARCHAR(50), -- e.g., 'Work Gmail'
+        current_usage_count INT DEFAULT 0,
+        last_usage_timestamp TIMESTAMP WITH TIME ZONE,
+        limit_max INT NOT NULL,
+        reset_type VARCHAR(20) -- 'sliding' or 'fixed'
+    );
+
+## The Frontend: Real-Time State Management
+
+Since the dashboard relies on active countdowns, we utilize **Zustand** for lightweight state management. Each “Fuel Gauge” is a reactive component that pulls from a central `useStore` hook.
+
+- **Precision Timers:** We use `requestAnimationFrame` for the countdown clocks to ensure smooth UI performance without pinning the CPU.
+
+- **Priority Routing Algorithm:** A simple weighted-choice algorithm analyzes `(Current_Usage / Limit_Max)` and `Time_Until_Reset` to rank the “Next Best AI” for the user.
+
+## Roadmap: The Browser Injection Layer
+
+Phase 3 of the project involves a **Browser Extension** that uses MutationObservers to detect when a “Send” button is clicked on `chatgpt.com` or `claude.ai`. This will allow for **Zero-Touch Tracking**, automatically updating the database without the user needing to manual-check a box.
+
+::: {.callout-tip}
+## Expanded in this Quarto edition
+This companion details the two reset models mathematically, gives the full
+schema, provides a runnable simulation of the orchestrator and routing score,
+and sketches the frontend and browser-extension layers.
+:::
+
+## Reset models
+
+| Model | Meaning | Next reset |
+|---|---|---|
+| Fixed-point | Resets at a daily boundary | $T_{\text{reset}} = \lceil t / T_{\text{day}} \rceil T_{\text{day}}$ |
+| Sliding window | Resets $W$ after the *first* message in a block | $T_{\text{reset}} = t_{\text{first}} + W$ |
+
+For a sliding window of width $W$, the number of remaining uses at time $t$ is
+the limit minus the number of usage events in the trailing window:
+
+$$
+n_{\text{used}}(t) = \bigl|\{\, e \in E : t - W < e.\text{timestamp} \le t \,\}\bigr|,
+\qquad n_{\text{remaining}}(t) = \max(0, L - n_{\text{used}}(t)).
+$$
+
+## Priority routing score
+
+The weighted-choice algorithm ranks accounts by remaining fraction and
+time-to-reset:
+
+$$
+S_i(t) = w_f \frac{n^{\text{remaining}}_i(t)}{L_i}
+        + w_r \frac{1}{1 + (T^{\text{reset}}_i - t)/\tau},
+\qquad w_f + w_r = 1.
+$$
+
+## Data schema
+
+```sql
+CREATE TABLE services (
+    id INT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    reset_type VARCHAR(20) NOT NULL CHECK (reset_type IN ('fixed', 'sliding')),
+    window_hours INT
+);
+
+CREATE TABLE user_accounts (
+    id UUID PRIMARY KEY,
+    service_id INT REFERENCES services(id),
+    account_alias VARCHAR(50),
+    current_usage_count INT DEFAULT 0,
+    last_usage_timestamp TIMESTAMPTZ,
+    limit_max INT NOT NULL,
+    reset_type VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE usage_events (
+    id BIGSERIAL PRIMARY KEY,
+    account_id UUID REFERENCES user_accounts(id),
+    used_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ON usage_events (account_id, used_at);
+```
+
+## Reset orchestrator simulation
+
+`scripts/limit_logic.py` implements both reset policies plus the priority
+score. Core reset calculation:
+
+```python
+def reset_at(self, now: datetime) -> datetime:
+    if self.reset_type == "sliding" and self.first_use:
+        return self.first_use + self.window
+    if self.reset_type == "fixed" and self.last_reset:
+        return self.last_reset + timedelta(days=1)
+    return now
+```
+
+When a usage event is recorded, the Redis-backed scheduler would enqueue a
+refill job for `reset_at`. Run `python scripts/limit_logic.py` to see gauges and
+the next best account.
+
+## Frontend: reactive gauges
+
+The "Fuel Gauge" is a component reading usage/limit from a store. A Zustand
+sketch:
+
+```javascript
+import { create } from 'zustand';
+
+export const useStore = create((set) => ({
+  accounts: [],
+  setAccounts: (accounts) => set({ accounts }),
+  consume: (id) => set((s) => ({
+    accounts: s.accounts.map((a) =>
+      a.id === id ? { ...a, used: a.used + 1 } : a),
+  })),
+}));
+```
+
+For smooth countdowns, drive the clock with `requestAnimationFrame` rather than
+a high-frequency interval so the UI does not pin the CPU:
+
+```javascript
+function tick(update) {
+  let raf;
+  const loop = () => { update(Date.now()); raf = requestAnimationFrame(loop); };
+  raf = requestAnimationFrame(loop);
+  return () => cancelAnimationFrame(raf);
+}
+```
+
+## Browser-injection layer (roadmap)
+
+A `MutationObserver` watches the send button and records a usage event without
+manual checkboxes:
+
+```javascript
+const observer = new MutationObserver(() => {
+  const send = document.querySelector('[data-testid="send-button"]');
+  if (send && !send.dataset.tracked) {
+    send.dataset.tracked = '1';
+    send.addEventListener('click', () => reportUsage(location.hostname));
+  }
+});
+observer.observe(document.body, { childList: true, subtree: true });
+```
+
+## Architecture checklist
+
+- [ ] Sliding windows timestamp the *first* message in a block.
+- [ ] Fixed resets use a consistent timezone (UTC or user-local, documented).
+- [ ] Refill jobs are idempotent and survive restarts.
+- [ ] Priority score weights are configurable.
+- [ ] Timers use server time; the client only displays.
+- [ ] The extension reports events to a user-owned endpoint only.
+
+## Revision history
+
+- v1.0.0 - :01/25/2026
+
+## Revision history
+
+- v1.0.0 - :01/25/2026
+- Quarto edition — expanded with code, equations, tables, and demos

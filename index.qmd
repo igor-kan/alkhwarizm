@@ -1,0 +1,35 @@
+---
+title: "Al-Khwarizmi"
+subtitle: "Computer science, software, and agentic AI"
+page-layout: full
+listing:
+  contents: "posts/*/index.qmd"
+  sort: "date desc"
+  type: default
+  categories: true
+  sort-ui: [date, title]
+  filter-ui: true
+  fields: [date, title, categories]
+---
+
+::: {.hero-banner}
+# Al-Khwarizmi
+### Computer science, software, and agentic AI
+:::
+
+::: {.callout-note}
+## About this archive
+This site mirrors the Substack publication [Al-Khwarizmi](https://alkhwarizm.substack.com) and publishes each post in Quarto format, preserving the original essay and adding expanded material—code, equations, tables, and worked examples—that did not fit the newsletter format.
+:::
+
+## About
+
+Al-Khwarizmi delivers clear, practical insights on computer science and software—from algorithms and architecture to agentic AI, 24/7 assistants, and real-world coding and cost trade-offs.
+
+## What you will find
+
+- Algorithms
+- Software engineering
+- Agentic AI
+- Infrastructure & autonomy
+- Cost & ROI of AI

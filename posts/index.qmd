@@ -1,0 +1,14 @@
+---
+title: "Posts"
+page-layout: full
+listing:
+  contents: "*/*.qmd"
+  sort: "date desc"
+  type: default
+  categories: true
+  sort-ui: [date, title]
+  filter-ui: true
+  fields: [date, title, categories]
+---
+
+Every post from **Al-Khwarizmi**. Original publication: [https://alkhwarizm.substack.com](https://alkhwarizm.substack.com).

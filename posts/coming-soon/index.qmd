@@ -1,0 +1,38 @@
+---
+title: "Coming soon"
+subtitle: "Computer science, software, and agentic AI"
+description: "Al-Khwarizmi delivers clear, practical insights on computer science and software—from algorithms and architecture to agentic AI, 24/7 assistants, and real-world coding and cost trade-offs."
+author: "Igor Kan"
+date: "2025-08-08"
+categories: ["Al-Khwarizmi"]
+format:
+  html:
+    toc: true
+    toc-depth: 3
+---
+
+::: {.callout-note}
+## Coming soon
+
+**Al-Khwarizmi** is preparing its first issues. This page will be updated as posts are published on the [Substack publication](https://alkhwarizm.substack.com).
+:::
+
+## About Al-Khwarizmi
+
+Al-Khwarizmi delivers clear, practical insights on computer science and software—from algorithms and architecture to agentic AI, 24/7 assistants, and real-world coding and cost trade-offs.
+
+## Planned themes
+
+- Algorithms
+- Software engineering
+- Agentic AI
+- Infrastructure & autonomy
+- Cost & ROI of AI
+
+## Original post
+
+The original Substack placeholder reads: *"Coming soon"*.
+
+## Revision history
+
+- v1.0.0 - 2025-08-08

@@ -1,0 +1,126 @@
+---
+title: "Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain"
+subtitle: "Computer science, software, and agentic AI"
+description: "In the current market, the best return on investment for an AI “brain” is no longer about finding the most powerful model, but about matching the intelligence level to the specific task at hand."
+author: "Igor Kan"
+date: "2026-01-26"
+categories: ["ai agent", "ai", "generative ai", "llm", "agentic ai"]
+format:
+  html:
+    toc: true
+    toc-depth: 3
+---
+
+::: {.callout-note}
+## Originally published on Substack
+This is the Quarto edition of ["Intelligence-per-Dollar: Navigating the ROI of the Agentic Brain"](https://alkhwarizm.substack.com/p/intelligence-per-dollar-navigating), first published 2026-01-26 on [Al-Khwarizmi](https://alkhwarizm.substack.com). It preserves the original essay and adds expanded material—code, equations, tables, and worked examples—that did not fit the newsletter format.
+:::
+
+
+In the current market, the best return on investment for an AI “brain” is no longer about finding the most powerful model, but about matching the intelligence level to the specific task at hand. For power users and developers, the goal is to maximize the “Intelligence-per-Dollar” ratio by utilizing a multi-model architecture that prevents paying for elite reasoning when a simpler, cheaper model will suffice.
+
+## The Contextual ROI of Gemini
+
+For tasks involving “Strategic Docs,” large-scale repositories, or massive technical archives, Google Gemini 1.5 offers the highest utility due to its unprecedented memory capacity. Traditional RAG (Retrieval-Augmented Generation) often struggles to find the needle in the haystack, but Gemini’s context window allows the agent to see your entire project at once. This reduces the “hallucination” rate that occurs when smaller models lose track of distant dependencies, making it the most cost-effective choice for long-form research or university-level exam preparation.
+
+## The Elite Reasoning Tier: Claude 3.5 and 4.5
+
+When the stakes are high—such as performing a security audit, refactoring sensitive code, or conducting a strategic risk assessment—the Anthropic Claude family provides the highest reasoning ROI. Claude 3.5 Sonnet is frequently lauded for its balance of speed and logic, while the more expensive Claude 4.5 Opus is the premium choice for superior prompt-injection resistance. While Opus can be a financial “black hole” for trivial tasks, costing upwards of \$25 per million output tokens, its ability to solve a complex architectural problem correctly on the first attempt often saves hours of expensive human debugging time.
+
+## The “Speed ROI” and Model Failover
+
+For a voice-driven assistant or a real-time messaging gateway, the primary ROI metric is latency rather than depth. Groq’s specialized hardware provides the fastest responses for open-source models, ensuring the assistant feels like a “live” participant in the conversation. To protect yourself from spiraling costs, Clawdbot’s built-in “Model Failover” logic is a critical safety feature. It allows your system to automatically rotate from a high-cost model to a free or local model once a certain token threshold is met, ensuring your autonomous workflows don’t turn into a financial liability overnight.
+
+::: {.callout-tip}
+## Expanded in this Quarto edition
+This companion makes "Intelligence-per-Dollar" computable: an ROI expression, a
+break-even rule for human time, a failover policy table, and a runnable router
+demo. Model names and prices change frequently—verify current pricing.
+:::
+
+## Match the model to the task tier
+
+| Task | Bottleneck | Best value tier | Why |
+|---|---|---|---|
+| Large repo / long archive analysis | Context length | Long-context model (e.g., Gemini 1.5) | Sees whole project; fewer retrieval misses |
+| Security audit, sensitive refactor | Reasoning accuracy | Elite reasoning tier (Claude Sonnet/Opus) | Better first-attempt correctness |
+| Voice / real-time chat | Latency | Fast provider (e.g., Groq) or local | Sub-second responses matter more than depth |
+| Private bulk processing | Cost + privacy | Local (Ollama) | Zero per-token cost; data stays local |
+| Trivial rewrite/formatting | Cost | Cheapest capable model | No need to pay for elite reasoning |
+
+## The ROI expression
+
+A compact way to write "intelligence per dollar" for a task with value $V$,
+success probability $p_{\text{success}}(m)$ for model $m$, and token counts
+$T_{\text{in}}, T_{\text{out}}$ is
+
+$$
+\mathrm{ROI}(m) = \frac{V \cdot p_{\text{success}}(m)}
+{C_{\text{in}} T_{\text{in}} + C_{\text{out}} T_{\text{out}}}.
+$$
+
+A model is worth its price only if the expected value of the successful outcome
+exceeds its cost:
+
+$$
+p_{\text{success}}(m)\, V > C_{\text{in}} T_{\text{in}} + C_{\text{out}} T_{\text{out}}.
+$$
+
+When a human would otherwise spend $\Delta t$ hours at rate $r_h$, the break-even
+condition becomes
+
+$$
+C_{\text{model}} < r_h\, \Delta t_{\text{saved}}.
+$$
+
+This is why a premium model can be cheap in practice: if it solves a tricky
+architectural problem correctly on the first try, it saves an hour of human
+debugging.
+
+## Failover policy
+
+| Condition | Route to | Rationale |
+|---|---|---|
+| Task tier $\le 2$ (formatting, summarization) | Free/local or small model | ROI is dominated by price |
+| Task tier $\ge 4$ and high stakes | Elite reasoning model | Accuracy is the dominant term |
+| Daily spend approaches cap | Cheaper tier or local | Bounded downside |
+| Provider outage / rate limit | Secondary provider | Availability insurance |
+| Latency budget $< 300$ ms | Fast provider | Responsiveness over reasoning depth |
+
+## Runnable router
+
+`scripts/model_roi_router.py` scores candidate models by cost subject to a
+required reasoning tier and latency ceiling:
+
+```python
+def route(required_tier, in_tokens, out_tokens, max_latency_ms=1000, budget=0.0):
+    candidates = []
+    for name, (_, _, tier, latency) in MODELS.items():
+        if tier < required_tier or latency > max_latency_ms:
+            continue
+        c = cost(name, in_tokens, out_tokens)
+        if budget and c > budget:
+            continue
+        candidates.append((c, latency, name))
+    return min(candidates) if candidates else None
+```
+
+Run `python scripts/model_roi_router.py` to see the chosen model for three
+scenarios (long-context research, high-stakes audit, latency-sensitive chat).
+
+## Checklist
+
+- [ ] I classified the task's actual bottleneck (context, reasoning, or latency).
+- [ ] I checked whether a local/free model clears the task tier.
+- [ ] I set a spend cap and a failover model.
+- [ ] I verified current prices and limits before committing to a tier.
+- [ ] I measured success probability on a small eval, not just vibes.
+
+## Revision history
+
+- v1.0.0 - 01/26/2026
+
+## Revision history
+
+- v1.0.0 - 01/26/2026
+- Quarto edition — expanded with code, equations, tables, and demos
